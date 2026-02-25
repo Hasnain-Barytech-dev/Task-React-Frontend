@@ -1,0 +1,4 @@
+node_modules
+dist
+*.md
+frontend/node_modules
