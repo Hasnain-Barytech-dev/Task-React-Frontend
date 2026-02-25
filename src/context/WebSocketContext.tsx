@@ -24,8 +24,17 @@ export function WebSocketProvider({ children }: { children: ReactNode }) {
         const token = localStorage.getItem('token');
         if (!token || !user) return;
 
-        const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
-        const ws = new WebSocket(`${protocol}//${window.location.host}/ws/${token}`);
+        const wsUrl = import.meta.env.VITE_WS_URL;
+        let url: string;
+        if (wsUrl) {
+            // Production: use configured WebSocket URL
+            url = `${wsUrl}/ws/${token}`;
+        } else {
+            // Dev: connect to same host (proxy handles it)
+            const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+            url = `${protocol}//${window.location.host}/ws/${token}`;
+        }
+        const ws = new WebSocket(url);
 
         ws.onopen = () => setConnected(true);
         ws.onclose = () => {
