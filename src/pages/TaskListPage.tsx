@@ -4,7 +4,7 @@ import { tasksApi } from '../services/api';
 import { useAuth } from '../context/AuthContext';
 import { useWebSocket } from '../context/WebSocketContext';
 import type { Task, TaskListResponse } from '../types';
-import { Plus, Search, ChevronLeft, ChevronRight, Layers, X, Bell } from 'lucide-react';
+import { Plus, Search, ChevronLeft, ChevronRight, Layers, X, Bell, CheckSquare } from 'lucide-react';
 import { format } from 'date-fns';
 import toast from 'react-hot-toast';
 
@@ -71,6 +71,15 @@ export default function TaskListPage() {
             load();
         } catch (err: any) { toast.error(err.message); }
         setBulkLoading(false);
+    };
+
+    const handleToggleComplete = async (task: Task) => {
+        const newStatus = task.status === 'completed' ? 'todo' : 'completed';
+        try {
+            await tasksApi.update(task.id, { status: newStatus });
+            toast.success(newStatus === 'completed' ? 'Task completed!' : 'Task reopened');
+            load();
+        } catch (err: any) { toast.error(err.message); }
     };
 
     return (
@@ -179,6 +188,7 @@ export default function TaskListPage() {
                         <table>
                             <thead>
                                 <tr>
+                                    <th style={{ width: 44 }}>Done</th>
                                     <th>Task</th>
                                     <th>Status</th>
                                     <th>Priority</th>
@@ -188,16 +198,24 @@ export default function TaskListPage() {
                             </thead>
                             <tbody>
                                 {data?.tasks.length === 0 && (
-                                    <tr><td colSpan={5} className="empty-state">
+                                    <tr><td colSpan={6} className="empty-state">
                                         <p>No tasks found</p>
                                     </td></tr>
                                 )}
                                 {data?.tasks.map(task => (
                                     <tr key={task.id} style={{ cursor: 'pointer' }} onClick={() => navigate(`/tasks/${task.id}`)}>
+                                        <td onClick={e => e.stopPropagation()} style={{ textAlign: 'center' }}>
+                                            <input
+                                                type="checkbox"
+                                                checked={task.status === 'completed'}
+                                                onChange={() => handleToggleComplete(task)}
+                                                title={task.status === 'completed' ? 'Reopen task' : 'Mark as completed'}
+                                                style={{ width: 18, height: 18, accentColor: 'var(--success)', cursor: 'pointer' }}
+                                            />
+                                        </td>
                                         <td style={{ fontWeight: 600, maxWidth: 320 }}>
                                             <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                                                <Plus size={16} style={{ color: 'var(--primary)', flexShrink: 0 }} />
-                                                <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{task.title}</span>
+                                                <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', textDecoration: task.status === 'completed' ? 'line-through' : 'none', opacity: task.status === 'completed' ? 0.6 : 1 }}>{task.title}</span>
                                             </div>
                                         </td>
                                         <td><span className={`badge badge-${task.status}`}>{task.status.replace('_', ' ')}</span></td>

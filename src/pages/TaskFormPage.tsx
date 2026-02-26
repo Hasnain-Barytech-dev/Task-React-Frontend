@@ -14,8 +14,8 @@ export default function TaskFormPage() {
     const [saving, setSaving] = useState(false);
     const [notifyOverdue, setNotifyOverdue] = useState(false);
     const [form, setForm] = useState({
-        title: '', description: '', status: 'todo', priority: 'medium',
-        due_date: '', assigned_to: '', tags: '',
+        title: '', description: '', priority: 'medium',
+        start_date: '', due_date: '', assigned_to: '', tags: '',
     });
 
     useEffect(() => {
@@ -26,8 +26,8 @@ export default function TaskFormPage() {
                 setForm({
                     title: task.title,
                     description: task.description || '',
-                    status: task.status,
                     priority: task.priority,
+                    start_date: task.start_date ? task.start_date.slice(0, 16) : '',
                     due_date: task.due_date ? task.due_date.slice(0, 16) : '',
                     assigned_to: task.assigned_to || '',
                     tags: task.tags.map(t => t.name).join(', '),
@@ -47,8 +47,8 @@ export default function TaskFormPage() {
             const payload: any = {
                 title: form.title,
                 description: form.description || undefined,
-                status: form.status,
                 priority: form.priority,
+                start_date: form.start_date ? new Date(form.start_date).toISOString() : undefined,
                 due_date: form.due_date ? new Date(form.due_date).toISOString() : undefined,
                 assigned_to: form.assigned_to || undefined,
                 tags: form.tags ? form.tags.split(',').map(t => t.trim()).filter(Boolean) : [],
@@ -97,15 +97,6 @@ export default function TaskFormPage() {
 
                     <div className="form-row">
                         <div className="form-group">
-                            <label className="form-label">Status</label>
-                            <select id="task-status" className="form-input" value={form.status} onChange={e => update('status', e.target.value)}>
-                                <option value="todo">Todo</option>
-                                <option value="in_progress">In Progress</option>
-                                <option value="completed">Completed</option>
-                                <option value="overdue">Overdue</option>
-                            </select>
-                        </div>
-                        <div className="form-group">
                             <label className="form-label">Priority</label>
                             <select id="task-priority" className="form-input" value={form.priority} onChange={e => update('priority', e.target.value)}>
                                 <option value="low">Low</option>
@@ -114,14 +105,6 @@ export default function TaskFormPage() {
                                 <option value="urgent">Urgent</option>
                             </select>
                         </div>
-                    </div>
-
-                    <div className="form-row">
-                        <div className="form-group">
-                            <label className="form-label">Due Date</label>
-                            <input id="task-due-date" type="datetime-local" className="form-input"
-                                value={form.due_date} onChange={e => update('due_date', e.target.value)} />
-                        </div>
                         <div className="form-group">
                             <label className="form-label">Assign To</label>
                             <select id="task-assigned-to" className="form-input" value={form.assigned_to} onChange={e => update('assigned_to', e.target.value)}>
@@ -129,6 +112,23 @@ export default function TaskFormPage() {
                                 {users.map(u => <option key={u.id} value={u.id}>{u.full_name} ({u.username})</option>)}
                             </select>
                         </div>
+                    </div>
+
+                    <div className="form-row">
+                        <div className="form-group">
+                            <label className="form-label">Start Date</label>
+                            <input id="task-start-date" type="datetime-local" className="form-input"
+                                value={form.start_date} onChange={e => update('start_date', e.target.value)} />
+                        </div>
+                        <div className="form-group">
+                            <label className="form-label">Due Date</label>
+                            <input id="task-due-date" type="datetime-local" className="form-input"
+                                value={form.due_date} onChange={e => update('due_date', e.target.value)} />
+                        </div>
+                    </div>
+
+                    <div style={{ padding: '10px 14px', background: 'var(--bg-secondary)', borderRadius: 'var(--radius-md)', border: '1px solid var(--border-color)', fontSize: '0.85rem', color: 'var(--text-secondary)' }}>
+                        💡 <strong>Status is auto-determined:</strong> Todo → In Progress (after start date) → Overdue (after due date). You can mark completed anytime from the task list.
                     </div>
 
                     <div className="form-group">

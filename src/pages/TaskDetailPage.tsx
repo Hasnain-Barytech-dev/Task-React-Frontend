@@ -4,7 +4,7 @@ import { tasksApi, commentsApi, filesApi } from '../services/api';
 import { useAuth } from '../context/AuthContext';
 import { useWebSocket } from '../context/WebSocketContext';
 import type { Task, Comment as CommentType } from '../types';
-import { ArrowLeft, Edit, Trash2, FileIcon, Paperclip, Send, Download, MessageCircle, X, Upload, Bell, AlertTriangle } from 'lucide-react';
+import { ArrowLeft, Edit, Trash2, FileIcon, Paperclip, Send, Download, MessageCircle, X, Upload, Bell, AlertTriangle, CheckCircle } from 'lucide-react';
 import { format } from 'date-fns';
 import toast from 'react-hot-toast';
 
@@ -99,6 +99,16 @@ export default function TaskDetailPage() {
         setNotifying(false);
     };
 
+    const handleToggleComplete = async () => {
+        if (!id || !task) return;
+        const newStatus = task.status === 'completed' ? 'todo' : 'completed';
+        try {
+            await tasksApi.update(id, { status: newStatus });
+            toast.success(newStatus === 'completed' ? 'Task completed!' : 'Task reopened');
+            loadTask();
+        } catch (e: any) { toast.error(e.message); }
+    };
+
     if (loading) return <div className="page-loader"><div className="spinner" /></div>;
     if (!task) return null;
 
@@ -113,6 +123,12 @@ export default function TaskDetailPage() {
                     <ArrowLeft size={20} /> Back
                 </button>
                 <div style={{ display: 'flex', gap: 8, position: 'relative' }}>
+                    {/* Mark Completed / Reopen button */}
+                    <button className={`btn ${task.status === 'completed' ? 'btn-secondary' : 'btn-primary'} btn-sm`}
+                        onClick={handleToggleComplete}
+                        title={task.status === 'completed' ? 'Reopen task' : 'Mark as completed'}>
+                        <CheckCircle size={16} /> {task.status === 'completed' ? 'Reopen' : 'Mark Completed'}
+                    </button>
                     {/* Notify Overdue button - shown for overdue tasks */}
                     {task.status === 'overdue' && (
                         <button className="btn btn-secondary btn-sm"
@@ -135,6 +151,9 @@ export default function TaskDetailPage() {
 
                 <div className="task-meta">
                     <span className={`badge badge-${task.priority}`}>● {task.priority} Priority</span>
+                    <span style={{ color: 'var(--text-secondary)' }}>
+                        Start: {task.start_date ? format(new Date(task.start_date), 'MMMM dd, yyyy') : 'Not set'}
+                    </span>
                     <span style={{ color: 'var(--text-secondary)' }}>
                         Due: {task.due_date ? format(new Date(task.due_date), 'MMMM dd, yyyy') : 'No due date'}
                     </span>

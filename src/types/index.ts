@@ -42,6 +42,7 @@ export interface Task {
     description: string | null;
     status: string;
     priority: string;
+    start_date: string | null;
     due_date: string | null;
     notify_overdue: boolean;
     is_deleted: boolean;
